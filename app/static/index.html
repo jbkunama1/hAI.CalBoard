@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>hAI.CalBoard</title>
   <style>
-    /* ── RESET & BASE ── */
+    /* RESET & BASE */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; }
     body {
@@ -14,7 +14,7 @@
       color: #fff;
     }
 
-    /* ── BACKGROUND ── */
+    /* BACKGROUND */
     #bg {
       position: fixed; inset: 0; z-index: 0;
       background-size: cover; background-position: center;
@@ -25,7 +25,7 @@
       background: rgba(0,0,0,var(--overlay, 0.45));
     }
 
-    /* ── APP LAYOUT ── */
+    /* APP LAYOUT */
     #app {
       position: relative; z-index: 2;
       width: 100vw; height: 100vh;
@@ -39,7 +39,7 @@
       gap: 24px;
     }
 
-    /* ── TIME ── */
+    /* TIME */
     #time-block { grid-area: time; }
     #time {
       font-size: var(--fs-time, 7.5rem);
@@ -54,7 +54,7 @@
       margin-top: 8px;
     }
 
-    /* ── WEATHER ── */
+    /* WEATHER */
     #weather-block {
       grid-area: weather;
       text-align: right;
@@ -70,7 +70,7 @@
     #weather-desc { font-size: 1rem; opacity: .75; margin-top: 4px; }
     #weather-icon { font-size: 2rem; }
 
-    /* ── CALENDAR ── */
+    /* CALENDAR */
     #calendar-block { grid-area: calendar; overflow: hidden; }
     #event-list {
       list-style: none;
@@ -79,11 +79,10 @@
       gap: var(--event-gap, 8px);
     }
 
-    /* ── CUSTOM COLORS via CSS-Variablen ── */
+    /* CUSTOM COLORS via CSS-Variablen */
     #time  { color: var(--time-color, #fff); }
     #date  { color: var(--date-color, rgba(255,255,255,.75)); }
 
-    /* Event-Karten nutzen --event-bg */
     body.theme-classic #event-list li,
     body.theme-weather #event-list li,
     body.theme-compact #event-list li {
@@ -91,13 +90,12 @@
       gap: var(--event-gap, 8px);
     }
 
-    /* Padding über Variable */
     body.theme-classic #app,
     body.theme-compact #app { padding: var(--app-padding, 36px); }
 
-    /* ── EVENT CARDS ── */
-    #event-list li { 
-          background: var(--event-bg, rgba(255,255,255,.1));
+    /* EVENT CARDS */
+    #event-list li {
+      background: var(--event-bg, rgba(255,255,255,.1));
       backdrop-filter: blur(10px);
       border-radius: 10px;
       padding: 10px 14px;
@@ -113,37 +111,32 @@
     .ev-time  { font-size: .85em; opacity: .7; }
     .ev-color { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; display: inline-block; margin-right: 6px; }
 
-        /* ── ON THIS DAY & FHEM ── */
-        #onthisday-list li, #fhem-list li {
-          background: var(--event-bg, rgba(255,255,255,.1));
-          backdrop-filter: blur(10px);
-          border-radius: 10px;
-          padding: 10px 14px;
-          font-size: var(--fs-events, 1rem);
-          border: 1px solid rgba(255,255,255,.08);
-        }
-        #onthisday-list .otd-year { font-weight: 700; color: var(--accent, #4caf50); margin-right: 8px; }
-        #onthisday-list .otd-text { opacity: .8; }
-        #fhem-list .fhem-name { font-weight: 600; }
-        #fhem-list .fhem-reading { display:flex; justify-content:space-between; opacity:.8; font-size:.85em; }
+    /* ON THIS DAY & FHEM */
+    #onthisday-list li, #fhem-list li {
+      background: var(--event-bg, rgba(255,255,255,.1));
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: var(--fs-events, 1rem);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    #onthisday-list .otd-year { font-weight: 700; color: var(--accent, #4caf50); margin-right: 8px; }
+    #onthisday-list .otd-text { opacity: .8; }
+    #fhem-list .fhem-name { font-weight: 600; }
+    #fhem-list .fhem-reading { display:flex; justify-content:space-between; opacity:.8; font-size:.85em; }
 
-    /* ── THEMES ── */
-    /* Classic (default) */
+    /* THEMES */
     body.theme-classic #app {
       grid-template-columns: 1fr auto;
       grid-template-rows: auto 1fr;
       grid-template-areas: 'time weather' 'calendar calendar';
     }
-
-    /* Weather theme */
     body.theme-weather #app {
       grid-template-columns: 1fr 1fr;
       grid-template-rows: auto 1fr;
       grid-template-areas: 'weather time' 'calendar calendar';
     }
     body.theme-weather #weather-block { text-align: left; }
-
-    /* Compact theme */
     body.theme-compact #app {
       grid-template-columns: 1fr;
       grid-template-rows: auto auto 1fr;
@@ -153,25 +146,21 @@
     body.theme-compact #time { font-size: var(--fs-time, 4rem); }
     body.theme-compact #weather-block { text-align: left; }
 
-    /* ── LAYOUT-PRESETS ── */
-    /* time-bottom: grid-areas tauschen */
+    /* LAYOUT-PRESETS */
     body.layout-time-bottom.theme-classic #app {
       grid-template-areas: 'calendar calendar' 'time weather';
       grid-template-rows: 1fr auto;
     }
-    /* time-center: Uhr mittig, Events rechts */
     body.layout-time-center.theme-classic #app {
       grid-template-columns: 1fr 1fr;
       grid-template-areas: 'time calendar' 'time calendar';
       grid-template-rows: 1fr;
       align-items: center;
     }
-    /* weather-left: Wetter links, Rest rechts */
     body.layout-weather-left.theme-classic #app {
       grid-template-columns: 260px 1fr;
       grid-template-areas: 'weather time' 'weather calendar';
     }
-    /* full-calendar: Uhr als kleine Kopfzeile */
     body.layout-full-calendar.theme-classic #app {
       grid-template-rows: auto 1fr;
       grid-template-areas: 'time time' 'calendar calendar';
@@ -179,7 +168,7 @@
     body.layout-full-calendar.theme-classic #time { font-size: 2.5rem; }
     body.layout-full-calendar.theme-classic #weather-block { display: none; }
 
-    /* ── SCROLLBAR ── */
+    /* SCROLLBAR */
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 4px; }
     #forecast-list { list-style:none; padding:0; display:flex; gap:10px; justify-content:space-around; }
@@ -209,22 +198,30 @@
 
   <div id="calendar-block">
     <ul id="event-list"></ul>
-      <div id="onthisday-block" style="display:none;margin-top:16px;">
-        <h3 style="margin:0 0 8px 0;font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;opacity:0.6;">📜 An diesem Tag</h3>
-        <ul id="onthisday-list" style="list-style:none;display:flex;flex-direction:column;gap:var(--event-gap,8px);"></ul>
-      </div>
-      <div id="fhem-block" style="display:none;margin-top:16px;">
-        <h3 style="margin:0 0 8px 0;font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;opacity:0.6;">🏠 FHEM Sensoren</h3>
-        <ul id="fhem-list" style="list-style:none;display:flex;flex-direction:column;gap:var(--event-gap,8px);"></ul>
-      </div>
+    <div id="onthisday-block" style="display:none;margin-top:16px;">
+      <h3 style="margin:0 0 8px 0;font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;opacity:0.6;">📜 An diesem Tag</h3>
+      <ul id="onthisday-list" style="list-style:none;display:flex;flex-direction:column;gap:var(--event-gap,8px);"></ul>
     </div>
+    <div id="fhem-block" style="display:none;margin-top:16px;">
+      <h3 style="margin:0 0 8px 0;font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;opacity:0.6;">🏠 FHEM Sensoren</h3>
+      <ul id="fhem-list" style="list-style:none;display:flex;flex-direction:column;gap:var(--event-gap,8px);"></ul>
+    </div>
+  </div>
 </div>
 
 <script>
 let CONFIG = {};
 let bgImages = [], bgIndex = 0, bgTimer = null;
 
-// ── CONFIG ──────────────────────────────────────────────
+function isOff(v) { return v === false || v === 'false'; }
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
+
+// CONFIG
 async function loadConfig() {
   try {
     const r = await fetch('/api/settings');
@@ -234,7 +231,6 @@ async function loadConfig() {
   const root = document.documentElement;
   const S = CONFIG;
 
-  // Font & sizes
   root.style.setProperty('--font',       S.font_family  || 'Segoe UI');
   root.style.setProperty('--fs-time',    (S.font_size_time   || 7.5) + 'rem');
   root.style.setProperty('--fs-date',    (S.font_size_date   || 1.5) + 'rem');
@@ -242,7 +238,6 @@ async function loadConfig() {
   root.style.setProperty('--accent',     S.accent_color || '#4caf50');
   root.style.setProperty('--overlay',    S.bg_brightness != null ? S.bg_brightness : 0.45);
 
-  // Theme-Customizer Variablen
   root.style.setProperty('--time-color',     S.theme_time_color     || '#ffffff');
   root.style.setProperty('--date-color',     S.theme_date_color     || 'rgba(255,255,255,0.75)');
   root.style.setProperty('--event-bg',       S.theme_event_bg       || 'rgba(255,255,255,0.10)');
@@ -250,62 +245,41 @@ async function loadConfig() {
   root.style.setProperty('--app-padding',    (S.theme_padding  || 36) + 'px');
   root.style.setProperty('--event-gap',      (S.theme_event_gap ||  8) + 'px');
 
-  // Theme-Klasse setzen
-  document.body.className = 'theme-' + (S.theme || 'classic');
+  const knownThemes = ['classic', 'weather', 'compact'];
+  const theme = knownThemes.includes(S.theme) ? S.theme : 'classic';
+  document.body.className = 'theme-' + theme;
 
-  // Layout-Preset Klasse setzen
   const layoutPresets = ['time-top','time-bottom','time-center','weather-left','full-calendar'];
   layoutPresets.forEach(p => document.body.classList.remove('layout-' + p));
   document.body.classList.add('layout-' + (S.theme_layout_preset || 'time-top'));
 
-  // Sichtbarkeit
-  if (S.show_weather === false || S.show_weather === 'false') {
+  if (isOff(S.show_weather)) {
     document.getElementById('weather-block').style.display = 'none';
   }
-  if (S.show_calendar === false || S.show_calendar === 'false') {
+  if (isOff(S.show_calendar)) {
     document.getElementById('calendar-block').style.display = 'none';
   }
-    if (S.show_onthisday === false || S.show_onthisday === 'false') {
-      document.getElementById('onthisday-block').style.display = 'none';
-    }
-    if (S.show_fhem === false || S.show_fhem === 'false') {
-      document.getElementById('fhem-block').style.display = 'none';
-    }
 
-  // Hintergrund
   setupBackground();
 }
 
-// ── BACKGROUND ──────────────────────────────────────────
-// bg_mode: 'picsum' | 'unsplash_api' | 'bing' | 'custom' | 'unsplash' (legacy → picsum)
+// BACKGROUND
+// bg_mode: 'picsum' | 'unsplash_api' | 'bing' | 'custom' | legacy ('unsplash', 'color' -> picsum)
 function buildBgUrl(mode, S) {
   const seed = Date.now();
-  if (mode === 'picsum') {
-    // Lorem Picsum — kein API-Key, sofort, 1920x1080
-    return `https://picsum.photos/seed/${seed}/1920/1080`;
-  }
-  if (mode === 'unsplash_api') {
-    // Offizieller Unsplash-API-Endpunkt (braucht Client-ID)
-    const key = S.bg_unsplash_key || '';
-    const q   = encodeURIComponent(S.bg_unsplash_query || 'nature,landscape');
-    if (!key) return buildBgUrl('picsum', S);  // Fallback wenn kein Key
-    return `https://api.unsplash.com/photos/random?query=${q}&orientation=landscape&client_id=${key}&t=${seed}`;
-  }
   if (mode === 'bing') {
-    // Wird vom Backend als Proxy geliefert
     return `/api/background?t=${seed}`;
   }
-  // Fallback / Legacy 'unsplash' → Picsum
   return `https://picsum.photos/seed/${seed}/1920/1080`;
 }
 
 async function loadUnsplashApiUrl(S) {
-  // Unsplash API gibt JSON zurück — wir lesen die Bild-URL daraus
   const key = S.bg_unsplash_key || '';
   const q   = encodeURIComponent(S.bg_unsplash_query || 'nature,landscape');
+  if (!key) return null;
   try {
     const r = await fetch(
-      `https://api.unsplash.com/photos/random?query=${q}&orientation=landscape&client_id=${key}`
+      `https://api.unsplash.com/photos/random?query=${q}&orientation=landscape&client_id=${encodeURIComponent(key)}`
     );
     const d = await r.json();
     return d.urls?.full || d.urls?.regular || null;
@@ -316,6 +290,8 @@ function setupBackground() {
   const S    = CONFIG;
   const mode = S.bg_mode || 'picsum';
   const interval = (parseInt(S.bg_interval) || 30) * 60 * 1000;
+
+  if (bgTimer) { clearInterval(bgTimer); bgTimer = null; }
 
   if (mode === 'custom' && S.custom_bg_images && S.custom_bg_images.length) {
     bgImages = S.custom_bg_images;
@@ -330,7 +306,6 @@ function setupBackground() {
   }
 
   if (mode === 'unsplash_api') {
-    // Unsplash API: JSON-Response → URL extrahieren
     loadUnsplashApiUrl(S).then(url => setBg(url || buildBgUrl('picsum', S)));
     bgTimer = setInterval(() => {
       loadUnsplashApiUrl(S).then(url => setBg(url || buildBgUrl('picsum', S)));
@@ -338,7 +313,6 @@ function setupBackground() {
     return;
   }
 
-  // picsum, bing, legacy unsplash
   setBg(buildBgUrl(mode, S));
   bgTimer = setInterval(() => setBg(buildBgUrl(mode, S)), interval);
 }
@@ -349,21 +323,23 @@ function setBg(url) {
   const tmp = new Image();
   tmp.onload = () => { bg.style.backgroundImage = `url('${url}')`; };
   tmp.onerror = () => {
-    // letzter Fallback: Picsum mit anderem Seed
     const fallback = `https://picsum.photos/seed/${Date.now()}/1920/1080`;
-    if (url !== fallback) { tmp2 = new Image(); tmp2.onload = () => { bg.style.backgroundImage = `url('${fallback}')`; }; tmp2.src = fallback; }
+    if (url !== fallback) {
+      const tmp2 = new Image();
+      tmp2.onload = () => { bg.style.backgroundImage = `url('${fallback}')`; };
+      tmp2.src = fallback;
+    }
   };
   tmp.src = url;
 }
 
-// ── CLOCK ───────────────────────────────────────────────
+// CLOCK
 function updateClock() {
   const S = CONFIG;
   const tz = S.timezone || 'Europe/Berlin';
   const now = new Date();
   const opts = { timeZone: tz };
 
-  // Zeit
   const h = parseInt(new Intl.DateTimeFormat('de-DE', {...opts, hour:'numeric', hour12: false}).format(now));
   const m = new Intl.DateTimeFormat('de-DE', {...opts, minute:'2-digit'}).format(now).padStart(2,'0');
   const showSec = S.show_seconds === true || S.show_seconds === 'true';
@@ -379,7 +355,6 @@ function updateClock() {
   }
   document.getElementById('time').textContent = timeStr;
 
-  // Datum
   const fmt = S.date_format || 'long';
   let dateStr;
   if (fmt === 'iso') {
@@ -392,35 +367,29 @@ function updateClock() {
   document.getElementById('date').textContent = dateStr;
 }
 
-// ── WEATHER ─────────────────────────────────────────────
+// WEATHER
+const WEATHER_ICONS = {
+  '01d':'☀️','01n':'🌙','02d':'⛅','02n':'☁️','03d':'☁️','03n':'☁️',
+  '04d':'☁️','04n':'☁️','09d':'🌧️','09n':'🌧️','10d':'🌦️','10n':'🌧️',
+  '11d':'⛈️','11n':'⛈️','13d':'❄️','13n':'❄️','50d':'🌫️','50n':'🌫️'
+};
+
 async function loadWeather() {
-  if (CONFIG.show_weather === false || CONFIG.show_weather === 'false') return;
+  if (isOff(CONFIG.show_weather)) return;
   try {
     const r = await fetch('/api/weather');
     if (!r.ok) return;
     const d = await r.json();
     if (d.error) return;
-    const icons = {
-      '01d':'☀️','01n':'🌙','02d':'⛅','02n':'☁️','03d':'☁️','03n':'☁️',
-      '04d':'☁️','04n':'☁️','09d':'🌧️','09n':'🌧️','10d':'🌦️','10n':'🌧️',
-      '11d':'⛈️','11n':'⛈️','13d':'❄️','13n':'❄️','50d':'🌫️','50n':'🌫️'
-    };
-    document.getElementById('weather-icon').textContent = icons[d.weather?.[0]?.icon] || '🌡️';
+    document.getElementById('weather-icon').textContent = WEATHER_ICONS[d.weather?.[0]?.icon] || '🌡️';
     document.getElementById('weather-temp').textContent = Math.round(d.main?.temp) + '°C';
     document.getElementById('weather-desc').textContent = d.weather?.[0]?.description || '';
     loadForecast();
   } catch(e) {}
 }
 
-// ── FORECAST (nächste Tage) ────────────────────────────
-const FORECAST_ICONS = {
-  '01d':'☀️','01n':'🌙','02d':'⛅','02n':'☁️','03d':'☁️','03n':'☁️',
-  '04d':'☁️','04n':'☁️','09d':'🌧️','09n':'🌧️','10d':'🌦️','10n':'🌧️',
-  '11d':'⛈️','11n':'⛈️','13d':'❄️','13n':'❄️','50d':'🌫️','50n':'🌫️'
-};
-
 async function loadForecast() {
-  if (CONFIG.show_weather === false || CONFIG.show_weather === 'false') return;
+  if (isOff(CONFIG.show_weather)) return;
   try {
     const r = await fetch('/api/weather/forecast');
     if (!r.ok) return;
@@ -432,14 +401,14 @@ async function loadForecast() {
     d.forecast.forEach(day => {
       const li = document.createElement('li');
       li.className = 'forecast-item';
-      const dt  = new Date(day.date);
+      const dt  = new Date(day.date + 'T12:00:00');
       const dStr = new Intl.DateTimeFormat('de-DE', {
         timeZone: CONFIG.timezone || 'Europe/Berlin',
         weekday:'short', day:'numeric'
       }).format(dt);
       li.innerHTML = `
-        <div style="font-size:.8rem;opacity:.8">${dStr}</div>
-        <div style="font-size:1.6rem;margin:2px 0">${FORECAST_ICONS[day.icon] || '🌡️'}</div>
+        <div style="font-size:.8rem;opacity:.8">${esc(dStr)}</div>
+        <div style="font-size:1.6rem;margin:2px 0">${WEATHER_ICONS[day.icon] || '🌡️'}</div>
         <div style="font-weight:600">${Math.round(day.temp_max)}°</div>
         <div style="font-size:.75rem;opacity:.65">${Math.round(day.temp_min)}°</div>`;
       list.appendChild(li);
@@ -447,7 +416,7 @@ async function loadForecast() {
   } catch(e) {}
 }
 
-// ── CALENDAR ────────────────────────────────────────────
+// CALENDAR
 const EVENT_COLORS = {
   '1':'#e57373','2':'#81c784','3':'#64b5f6','4':'#ffb74d',
   '5':'#ba68c8','6':'#4db6ac','7':'#90a4ae','8':'#f06292',
@@ -455,7 +424,7 @@ const EVENT_COLORS = {
 };
 
 async function loadEvents() {
-  if (CONFIG.show_calendar === false || CONFIG.show_calendar === 'false') return;
+  if (isOff(CONFIG.show_calendar)) return;
   try {
     const r = await fetch('/api/calendar');
     if (!r.ok) return;
@@ -470,7 +439,6 @@ async function loadEvents() {
     }
 
     const tz = CONFIG.timezone || 'Europe/Berlin';
-    // Gruppen nach Datum (YYYY-MM-DD) aufbauen
     const grouped = {};
     events.forEach(ev => {
       if (!ev.start) return;
@@ -494,8 +462,8 @@ async function loadEvents() {
 
       grouped[dateKey].forEach(ev => {
         const li = document.createElement('li');
-        const color = EVENT_COLORS[ev.color] || CONFIG.accent_color || '#4caf50';
-        const dot = `<span class="ev-color" style="background:${color}"></span>`;
+        const rawColor = EVENT_COLORS[ev.color] || CONFIG.accent_color || '#4caf50';
+        const color = /^#[0-9a-fA-F]{3,8}$/.test(rawColor) ? rawColor : '#4caf50';
         let timeStr = '';
         if (!ev.allDay && ev.start) {
           timeStr = new Intl.DateTimeFormat('de-DE', {
@@ -504,19 +472,75 @@ async function loadEvents() {
         } else if (ev.allDay) {
           timeStr = 'ganztägig';
         }
-        li.innerHTML = `<div class="ev-title">${dot}${ev.title}</div><div class="ev-time">${timeStr}</div>`;
+        li.innerHTML = `<div class="ev-title"><span class="ev-color" style="background:${color}"></span>${esc(ev.title)}</div><div class="ev-time">${esc(timeStr)}</div>`;
         list.appendChild(li);
       });
     });
   } catch(e) {}
 }
 
-});
+// ON THIS DAY
+async function loadOnThisDay() {
+  const block = document.getElementById('onthisday-block');
+  if (isOff(CONFIG.show_onthisday)) { block.style.display = 'none'; return; }
+  try {
+    const r = await fetch('/api/onthisday');
+    if (!r.ok) return;
+    const d = await r.json();
+    const list = document.getElementById('onthisday-list');
+    list.innerHTML = '';
+    if (!d.events || !d.events.length) { block.style.display = 'none'; return; }
+    d.events.forEach(ev => {
+      const li = document.createElement('li');
+      const year = document.createElement('span');
+      year.className = 'otd-year';
+      year.textContent = ev.year;
+      const text = document.createElement('span');
+      text.className = 'otd-text';
+      text.textContent = ev.text || ev.heading || '';
+      li.appendChild(year);
+      li.appendChild(text);
+      list.appendChild(li);
+    });
     block.style.display = '';
   } catch(e) {}
 }
 
-// ── INIT ─────────────────────────────────────────────────
+// FHEM
+async function loadFhem() {
+  const block = document.getElementById('fhem-block');
+  if (isOff(CONFIG.show_fhem)) { block.style.display = 'none'; return; }
+  try {
+    const r = await fetch('/api/fhem');
+    if (!r.ok) return;
+    const d = await r.json();
+    const list = document.getElementById('fhem-list');
+    list.innerHTML = '';
+    if (!d.enabled || !d.devices || !d.devices.length) { block.style.display = 'none'; return; }
+    d.devices.forEach(dev => {
+      const li = document.createElement('li');
+      const name = document.createElement('div');
+      name.className = 'fhem-name';
+      name.textContent = dev.name;
+      li.appendChild(name);
+      Object.entries(dev.readings || {}).forEach(([k, v]) => {
+        const row = document.createElement('div');
+        row.className = 'fhem-reading';
+        const a = document.createElement('span');
+        a.textContent = k;
+        const b = document.createElement('span');
+        b.textContent = v;
+        row.appendChild(a);
+        row.appendChild(b);
+        li.appendChild(row);
+      });
+      list.appendChild(li);
+    });
+    block.style.display = '';
+  } catch(e) {}
+}
+
+// INIT
 async function init() {
   await loadConfig();
   updateClock();
@@ -526,9 +550,9 @@ async function init() {
   loadEvents();
   setInterval(loadEvents, 5 * 60 * 1000);
   loadOnThisDay();
-  setInterval(loadOnThisDay, 8 * 60 * 60 * 1000); // 3x daily
+  setInterval(loadOnThisDay, 60 * 60 * 1000);
   loadFhem();
-  setInterval(loadFhem, 1 * 60 * 1000); // every minute
+  setInterval(loadFhem, 1 * 60 * 1000);
 }
 
 init();
