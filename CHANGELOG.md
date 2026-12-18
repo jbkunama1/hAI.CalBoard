@@ -5,6 +5,51 @@ Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
 ---
 
+## [1.2.0] – 2026-12-18
+
+### Added
+- 🌅 5-Tage-Wettervorhersage (`/api/weather/forecast`) mit Min/Max, Icon und Beschreibung
+- 🗂️ Kalendertermine pro Tag gruppiert mit Tagesüberschrift (DAKboard-Stil)
+- 📜 „On This Day“: Wikipedia-Ereignisse (`/api/onthisday`), Sprache einstellbar, drei rotierende Einträge
+- 🏠 FHEM-Integration (`/api/fhem`): Sensor-Readings aus der FHEM-JSON-API, 30 Sekunden Server-Cache
+- ⚙️ Admin: Schalter für Wetter, Kalender, Sekunden, OnThisDay und FHEM, Felder für FHEM-URL/User/Passwort und OnThisDay-Sprache
+- 🖼️ Hintergrundmodi Picsum, Bing Bild des Tages, Unsplash (API-Key) und eigene Bilder, Unsplash-Key-Feld im Admin
+- 🩺 `/health`-Endpunkt, Healthcheck im Compose nutzt ihn
+- 🍪 `COOKIE_SECURE` (Session-Cookie nur über HTTPS), `SETTINGS_FILE` und `UPLOAD_DIR`
+- 🐳 Multi-Arch-Build (amd64 und arm64), TruffleHog-Workflow, ai-memory-Agentenregeln
+
+### Changed
+- 🛠️ Dashboard auf DAKboard-Stil umgebaut, ungenutzte Altdateien (`app.js`, `index_en.html`, `style.css`) entfernt
+- 🎨 Dashboard bietet drei Themes (Classic, Weather, Compact) plus fünf Layout-Presets; Month, Focus und Split sind in dieser Version nicht enthalten, die Doku ist angepasst
+- 🔁 Login-Session wird im Admin nach einem Reload weiterverwendet
+- 📦 `requirements.txt` bereinigt (ungenutzte Pakete entfernt, Obergrenzen gesetzt)
+- 🐳 Container läuft als Nicht-Root-User mit 1 Worker und 4 Threads; `docker-compose.yml` ohne `version`, mit erzwungenen Pflicht-Secrets
+- 📘 README (DE/EN) an den tatsächlichen Funktionsstand angepasst
+
+### Fixed
+- 💥 `index.html`: Syntaxfehler und fehlende Funktionen `loadOnThisDay()`/`loadFhem()` – das Dashboard blieb leer
+- 💾 Admin „Anzeige“ konnte nicht gespeichert werden (Zugriff auf nicht vorhandene Elemente); FHEM-/OnThisDay-Felder wurden nicht geladen und beim Speichern überschrieben
+- 📜 OnThisDay las falsche Wikipedia-Felder (leere Liste, Fehler wurde den ganzen Tag gecacht) und ignorierte die Spracheinstellung
+- 🖼️ Hochgeladene Hintergrundbilder lagen im Container und gingen beim Update verloren, sie liegen jetzt unter `/data/uploads`
+- 🗓️ `CALENDAR_IDS` aus der Umgebung wurde ignoriert
+- 🕒 Wettervorhersage nutzte die Container-Zeitzone statt der eingestellten Zeitzone
+- 🔑 OAuth-Redirect-URI in der Doku korrigiert (`/api/auth/google/callback`)
+
+### Security
+- 🔒 FHEM-URL, -User und -Passwort wurden über das öffentliche `/api/settings` ausgeliefert – entfernt
+- 🔒 Keine Fallback-Werte mehr für `SECRET_KEY` und `ADMIN_PASSWORD`, der Server startet ohne sie nicht
+- 🔒 Zeitkonstanter Passwortvergleich, Login-Rate-Limit (5 Versuche in 5 Minuten), Session-Cookie mit `HttpOnly` und `SameSite=Lax`
+- 🔒 Admin-API maskiert Secrets, speichert nur bekannte Einstellungs-Schlüssel und lässt Secrets bei maskierten oder leeren Werten unverändert
+- 🔒 OAuth-Callback prüft `state` und verlangt Admin-Login
+- 🔒 Kalendertitel und weitere Texte werden im Dashboard escaped (XSS)
+- 🔒 Fehlerdetails werden nicht mehr an Clients ausgegeben, sondern geloggt
+
+### Migration
+- `ADMIN_PASSWORD` und `SECRET_KEY` müssen gesetzt sein.
+- Bilder, die vor 1.2 hochgeladen wurden, sind nach dem Update nicht mehr vorhanden; die Einträge im Admin einmal löschen und neu hochladen.
+
+---
+
 ## [1.1.1] – 2026-06-13
 
 ### Fixed
