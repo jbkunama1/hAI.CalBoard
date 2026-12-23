@@ -285,7 +285,6 @@ hAI.CalBoard/
 ├── requirements.txt
 ├── assets/               # Grafiken
 ├── docs/                 # Zusätzliche Dokumentation
-├── game.gif              # Space-Shooter-GIF (vom Workflow aktualisiert)
 ├── .github/workflows/    # CI: Docker-Build (GHCR), GitHub Pages, TruffleHog
 ├── scripts/
 │   ├── kiosk.sh
