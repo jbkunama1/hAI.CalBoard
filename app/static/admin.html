@@ -234,7 +234,7 @@
           </div>
           <div class="form-group">
             <label>Refresh Token</label>
-            <input type="text" class="form-input" id="s_google_refresh_token" placeholder="automatisch via OAuth">
+            <input type="password" class="form-input" id="s_google_refresh_token" placeholder="automatisch via OAuth">
           </div>
           <div class="form-group">
             <label>Kalender-IDs (kommagetrennt, leer = alle)</label>
@@ -257,7 +257,7 @@
         <div class="grid2">
           <div class="form-group">
             <label>OpenWeatherMap API Key</label>
-            <input type="text" class="form-input" id="s_openweather_api_key" placeholder="API Key">
+            <input type="password" class="form-input" id="s_openweather_api_key" placeholder="API Key">
           </div>
           <div class="form-group">
             <label>Stadt</label>
@@ -275,6 +275,18 @@
       <div class="section-title">⚙️ Anzeige</div>
       <div class="card">
         <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="inline-group">
+            <label>Wetter anzeigen</label>
+            <label class="toggle"><input type="checkbox" id="s_show_weather"><span class="slider"></span></label>
+          </div>
+          <div class="inline-group">
+            <label>Kalender anzeigen</label>
+            <label class="toggle"><input type="checkbox" id="s_show_calendar"><span class="slider"></span></label>
+          </div>
+          <div class="inline-group">
+            <label>Sekunden anzeigen</label>
+            <label class="toggle"><input type="checkbox" id="s_show_seconds"><span class="slider"></span></label>
+          </div>
           <div class="inline-group">
             <label>OnThisDay anzeigen</label>
             <label class="toggle"><input type="checkbox" id="s_show_onthisday"><span class="slider"></span></label>
@@ -319,15 +331,20 @@
           <div class="form-group">
             <label>Modus</label>
             <select class="form-input" id="s_bg_mode" onchange="toggleBgMode()">
-              <option value="unsplash">Unsplash (automatisch)</option>
+              <option value="picsum">Picsum (zufällig, ohne Key)</option>
+              <option value="bing">Bing Bild des Tages</option>
+              <option value="unsplash_api">Unsplash (API-Key nötig)</option>
               <option value="custom">Eigene Bilder</option>
-              <option value="color">Farbe / Gradient</option>
             </select>
           </div>
           <div id="bg-unsplash-opts">
             <div class="form-group">
               <label>Unsplash Suche</label>
               <input type="text" class="form-input" id="s_bg_unsplash_query" placeholder="nature,landscape">
+            </div>
+            <div class="form-group" style="margin-top:8px">
+              <label>Unsplash Access Key</label>
+              <input type="password" class="form-input" id="s_bg_unsplash_key" placeholder="Client-ID">
             </div>
           </div>
           <div class="form-group">
@@ -347,7 +364,7 @@
             ondragleave="this.classList.remove('drag')"
             ondrop="handleDrop(event)">
             📁 Klicken oder Bild hierher ziehen
-            <input type="file" id="file-input" accept="image/*" style="display:none" onchange="uploadImage(this)">
+            <input type="file" id="file-input" accept="image/*" style="display:none" onchange="uploadImage(this)" onclick="event.stopPropagation()">
           </div>
           <div class="img-list" id="img-list"></div>
         </div>
@@ -617,7 +634,8 @@
 <div id="toast"></div>
 
 <script>
-let SETTINGS = {}, calendarSelection = [], activeTheme = 'classic', activeLayout = 'time-top';
+let SETTINGS = {}, activeTheme = 'classic', activeLayout = 'time-top';
+const BG_MODES = ['picsum', 'bing', 'unsplash_api', 'custom'];
 
 function showSection(id, el) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -633,14 +651,19 @@ function toast(msg, type='ok') {
   t._tid = setTimeout(() => t.className = '', 3000);
 }
 
+function showPanel() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('admin-panel').classList.add('visible');
+  loadSettings();
+}
+
 async function doLogin() {
   const pw = document.getElementById('pw-input').value;
   const r = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pw})});
   if (r.ok) {
-    document.getElementById('login-screen').style.display = 'none';
-    const panel = document.getElementById('admin-panel');
-    panel.classList.add('visible');
-    loadSettings();
+    showPanel();
+  } else if (r.status === 429) {
+    toast('\u274C Zu viele Versuche \u2013 bitte 5 Minuten warten', 'err');
   } else {
     toast('\u274C Falsches Passwort', 'err');
   }
@@ -659,19 +682,24 @@ async function saveSetting(obj) {
   });
   if (r.ok) { toast('\u2705 Gespeichert'); }
   else { toast('\u274C Fehler beim Speichern', 'err'); }
+  return r.ok;
 }
+
+const val = id => document.getElementById(id).value;
+const chk = id => document.getElementById(id).checked;
 
 async function saveGoogle() {
   await saveSetting({
-    google_client_id:     document.getElementById('s_google_client_id').value,
-    google_client_secret: document.getElementById('s_google_client_secret').value,
-    google_refresh_token: document.getElementById('s_google_refresh_token').value,
-    calendar_ids:         document.getElementById('s_calendar_ids').value
+    google_client_id:     val('s_google_client_id'),
+    google_client_secret: val('s_google_client_secret'),
+    google_refresh_token: val('s_google_refresh_token'),
+    calendar_ids:         val('s_calendar_ids')
   });
 }
 
 function connectGoogle() {
   const w = window.open('/api/auth/google', '_blank', 'width=500,height=600');
+  if (!w) { toast('\u274C Popup blockiert', 'err'); return; }
   const iv = setInterval(() => {
     if (w.closed) { clearInterval(iv); loadSettings(); }
   }, 1000);
@@ -685,51 +713,63 @@ async function loadCalendars() {
   list.innerHTML = '';
   const seen = new Set();
   (data.events || []).forEach(ev => {
-    if (!seen.has(ev.calendarId)) {
-      seen.add(ev.calendarId);
-      const li = document.createElement('li');
-      li.className = 'cal-item';
-      li.innerHTML = `<span class="cal-dot" style="background:#${Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0')}"></span><span class="cal-name">${ev.calendarId}</span>`;
-      list.appendChild(li);
-    }
+    if (seen.has(ev.calendarId)) return;
+    seen.add(ev.calendarId);
+    const li = document.createElement('li');
+    li.className = 'cal-item';
+    const dot = document.createElement('span');
+    dot.className = 'cal-dot';
+    dot.style.background = '#' + Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
+    const name = document.createElement('span');
+    name.className = 'cal-name';
+    name.textContent = ev.calendarId;
+    li.appendChild(dot);
+    li.appendChild(name);
+    list.appendChild(li);
   });
-  if (!seen.size) list.innerHTML = '<li style="color:var(--muted);padding:8px 0">Keine Kalender gefunden</li>';
+  if (!seen.size) {
+    const li = document.createElement('li');
+    li.style.cssText = 'color:var(--muted);padding:8px 0';
+    li.textContent = 'Keine Kalender gefunden';
+    list.appendChild(li);
+  }
 }
 
 async function saveWeather() {
   await saveSetting({
-    openweather_api_key: document.getElementById('s_openweather_api_key').value,
-    city: document.getElementById('s_city').value
+    openweather_api_key: val('s_openweather_api_key'),
+    city: val('s_city')
   });
 }
 
 async function saveDisplay() {
   await saveSetting({
-    show_weather:  document.getElementById('s_show_weather').checked,
-    show_calendar: document.getElementById('s_show_calendar').checked,
-    show_seconds:  document.getElementById('s_show_seconds').checked,
-    max_events:    document.getElementById('s_max_events').value,
-    show_onthisday: document.getElementById('s_show_onthisday').checked,
-    onthisday_language: document.getElementById('s_onthisday_language').value,
-    show_fhem: document.getElementById('s_show_fhem').checked,
-    fhem_url: document.getElementById('s_fhem_url').value,
-    fhem_user: document.getElementById('s_fhem_user').value,
-    fhem_password: document.getElementById('s_fhem_password').value
+    show_weather:       chk('s_show_weather'),
+    show_calendar:      chk('s_show_calendar'),
+    show_seconds:       chk('s_show_seconds'),
+    max_events:         parseInt(val('s_max_events'), 10),
+    show_onthisday:     chk('s_show_onthisday'),
+    onthisday_language: val('s_onthisday_language').trim() || 'de',
+    show_fhem:          chk('s_show_fhem'),
+    fhem_url:           val('s_fhem_url').trim(),
+    fhem_user:          val('s_fhem_user').trim(),
+    fhem_password:      val('s_fhem_password')
   });
 }
 
 function toggleBgMode() {
-  const mode = document.getElementById('s_bg_mode').value;
-  document.getElementById('bg-unsplash-opts').style.display = mode === 'unsplash' ? '' : 'none';
-  document.getElementById('bg-custom-opts').style.display   = mode === 'custom'   ? '' : 'none';
+  const mode = val('s_bg_mode');
+  document.getElementById('bg-unsplash-opts').style.display = mode === 'unsplash_api' ? '' : 'none';
+  document.getElementById('bg-custom-opts').style.display   = mode === 'custom'       ? '' : 'none';
 }
 
 async function saveBg() {
   await saveSetting({
-    bg_mode:           document.getElementById('s_bg_mode').value,
-    bg_unsplash_query: document.getElementById('s_bg_unsplash_query').value,
-    bg_interval:       document.getElementById('s_bg_interval').value,
-    bg_brightness:     document.getElementById('s_bg_brightness').value
+    bg_mode:           val('s_bg_mode'),
+    bg_unsplash_query: val('s_bg_unsplash_query'),
+    bg_unsplash_key:   val('s_bg_unsplash_key'),
+    bg_interval:       parseInt(val('s_bg_interval'), 10),
+    bg_brightness:     parseFloat(val('s_bg_brightness'))
   });
 }
 
@@ -762,8 +802,16 @@ function renderImages(imgs) {
   const list = document.getElementById('img-list');
   list.innerHTML = '';
   imgs.forEach(url => {
-    const div = document.createElement('div'); div.className = 'img-item';
-    div.innerHTML = `<img src="${url}" loading="lazy"><button onclick="deleteImage('${url}')">\u2715</button>`;
+    const div = document.createElement('div');
+    div.className = 'img-item';
+    const img = document.createElement('img');
+    img.src = url;
+    img.loading = 'lazy';
+    const btn = document.createElement('button');
+    btn.textContent = '\u2715';
+    btn.addEventListener('click', () => deleteImage(url));
+    div.appendChild(img);
+    div.appendChild(btn);
     list.appendChild(div);
   });
 }
@@ -788,50 +836,59 @@ async function saveTheme() {
 
 async function saveDesign() {
   await saveSetting({
-    font_family:           document.getElementById('s_font_family').value,
-    accent_color:          document.getElementById('s_accent_color').value,
-    font_size_time:        document.getElementById('s_font_size_time').value,
-    font_size_date:        document.getElementById('s_font_size_date').value,
-    font_size_events:      document.getElementById('s_font_size_events').value,
-    time_format:           document.getElementById('s_time_format').value,
-    date_format:           document.getElementById('s_date_format').value,
-    timezone:              document.getElementById('s_timezone').value
+    font_family:      val('s_font_family'),
+    accent_color:     val('s_accent_color'),
+    font_size_time:   val('s_font_size_time'),
+    font_size_date:   val('s_font_size_date'),
+    font_size_events: val('s_font_size_events'),
+    time_format:      val('s_time_format'),
+    date_format:      val('s_date_format'),
+    timezone:         val('s_timezone')
   });
 }
 
 async function saveThemeCustom() {
-  await saveSetting({
-    theme_time_color:     document.getElementById('s_theme_time_color').value,
-    theme_date_color:     document.getElementById('s_theme_date_color').value,
-    theme_event_bg:       document.getElementById('s_theme_event_bg').value,
-    theme_accent_opacity: document.getElementById('s_theme_accent_opacity').value,
-    theme_padding:        document.getElementById('s_theme_padding').value,
-    theme_event_gap:      document.getElementById('s_theme_event_gap').value,
+  const ok = await saveSetting({
+    theme_time_color:     val('s_theme_time_color'),
+    theme_date_color:     val('s_theme_date_color'),
+    theme_event_bg:       val('s_theme_event_bg'),
+    theme_accent_opacity: val('s_theme_accent_opacity'),
+    theme_padding:        val('s_theme_padding'),
+    theme_event_gap:      val('s_theme_event_gap'),
     theme_layout_preset:  activeLayout
   });
-  toast('\u2705 Anpassungen gespeichert \u2013 Dashboard neu laden!');
+  if (ok) toast('\u2705 Anpassungen gespeichert \u2013 Dashboard neu laden!');
 }
 
 async function loadSettings() {
   const r = await fetch('/api/admin/settings');
+  if (!r.ok) { toast('\u274C Nicht angemeldet', 'err'); return; }
   SETTINGS = await r.json();
-  const fields = ['google_client_id','google_client_secret','google_refresh_token','openweather_api_key','city','calendar_ids','font_family','accent_color','time_format','date_format','bg_mode','bg_unsplash_query','timezone'];
+  const fields = ['google_client_id','google_client_secret','google_refresh_token','openweather_api_key','city','calendar_ids',
+    'font_family','accent_color','time_format','date_format','bg_unsplash_query','bg_unsplash_key','timezone',
+    'onthisday_language','fhem_url','fhem_user','fhem_password'];
   fields.forEach(k => { const el = document.getElementById('s_'+k); if (el) el.value = SETTINGS[k] || ''; });
+  const mode = BG_MODES.includes(SETTINGS.bg_mode) ? SETTINGS.bg_mode : 'picsum';
+  document.getElementById('s_bg_mode').value = mode;
   ['font_size_time','font_size_date','font_size_events','bg_interval','bg_brightness'].forEach(k => {
     const el = document.getElementById('s_'+k);
     if (el) { el.value = SETTINGS[k]; el.dispatchEvent(new Event('input')); }
   });
-  ['show_weather','show_calendar','show_seconds'].forEach(k => {
-    const el = document.getElementById('s_'+k); if (el) el.checked = SETTINGS[k];
+  ['show_weather','show_calendar','show_seconds','show_onthisday','show_fhem'].forEach(k => {
+    const el = document.getElementById('s_'+k);
+    if (el) el.checked = !(SETTINGS[k] === false || SETTINGS[k] === 'false');
   });
+  document.getElementById('s_show_seconds').checked = SETTINGS.show_seconds === true || SETTINGS.show_seconds === 'true';
   renderImages(SETTINGS.custom_bg_images || []);
   toggleBgMode();
-  document.getElementById('s_max_events').value = SETTINGS.max_events || 8;
+  const me = document.getElementById('s_max_events');
+  me.value = SETTINGS.max_events || 8;
+  me.dispatchEvent(new Event('input'));
   activeTheme = SETTINGS.theme || 'classic';
   selectTheme(activeTheme);
   ['theme_time_color','theme_date_color','theme_event_bg'].forEach(k => {
     const el = document.getElementById('s_'+k);
-    if (el && SETTINGS[k]) el.value = SETTINGS[k];
+    if (el && /^#[0-9a-fA-F]{6}$/.test(SETTINGS[k] || '')) el.value = SETTINGS[k];
   });
   ['theme_accent_opacity','theme_padding','theme_event_gap'].forEach(k => {
     const el = document.getElementById('s_'+k);
@@ -840,6 +897,13 @@ async function loadSettings() {
   activeLayout = SETTINGS.theme_layout_preset || 'time-top';
   selectLayout(activeLayout);
 }
+
+(async () => {
+  try {
+    const r = await fetch('/api/admin/settings');
+    if (r.ok) showPanel();
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
