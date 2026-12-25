@@ -1,0 +1,23 @@
+{
+  "name": "hai-calboard",
+  "version": "1.2.0",
+  "private": true,
+  "description": "hAI.CalBoard Desktop- und Android-Wrapper",
+  "main": "electron/main.js",
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "build": {
+    "appId": "hai.calboard",
+    "productName": "hAI.CalBoard",
+    "files": ["electron/**"],
+    "directories": { "output": "dist-electron" },
+    "win": { "target": ["portable"] }
+  }
+}
